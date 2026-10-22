@@ -1,69 +1,18 @@
 package com.banking.banking_application;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccountService {
 
-    private final UserRepository userRepository;
     private final AccountRepository accountRepository;
     private final TransactionHistoryRepository transactionHistoryRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public AccountService(UserRepository userRepository,
-                          AccountRepository accountRepository,
-                          TransactionHistoryRepository transactionHistoryRepository,
-                          PasswordEncoder passwordEncoder) {
-
-        this.userRepository = userRepository;
+    public AccountService(AccountRepository accountRepository,
+                          TransactionHistoryRepository transactionHistoryRepository) {
         this.accountRepository = accountRepository;
         this.transactionHistoryRepository = transactionHistoryRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
-
-    @Transactional
-    public boolean register(User user, Account account) {
-
-        if (userRepository.existsByEmail(user.getEmail())) {
-            return false;
-        }
-
-        String hashedPassword =
-                passwordEncoder.encode(user.getPassword());
-
-        user.setPassword(hashedPassword);
-
-        User savedUser = userRepository.save(user);
-
-        account.setUser(savedUser);
-
-        accountRepository.save(account);
-
-        return true;
-    }
-
-    public int login(LoginRequest loginRequest) {
-
-        User user = userRepository
-                .findByEmail(loginRequest.getEmail())
-                .orElse(null);
-
-        if (user == null) {
-            return -1;
-        }
-
-        boolean passwordMatches = passwordEncoder.matches(
-                loginRequest.getPassword(),
-                user.getPassword()
-        );
-
-        if (!passwordMatches) {
-            return -1;
-        }
-
-        return user.getId();
     }
 
     public long getAccountNumber(int userId) {

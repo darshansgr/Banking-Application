@@ -84,4 +84,16 @@ public class TransactionHistory {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+    
+    @Override
+    public String toString() {
+        return "TransactionHistory{" +
+                "id=" + id +
+                ", userId=" + userId +
+                ", type='" + type + '\'' +
+                ", amount=" + amount +
+                ", balance=" + balance +
+                ", createdAt=" + createdAt +
+                '}';
+    }
 }

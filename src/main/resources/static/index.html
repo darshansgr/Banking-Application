@@ -1,288 +1,681 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Banking Application</title>
 
     <link rel="stylesheet" href="style.css">
-
+    <script src="https://unpkg.com/vue@3.5.44/dist/vue.global.prod.js"></script>
 </head>
 
 <body>
+<div id="app" class="app-shell" v-cloak>
 
-    <div class="container">
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <a class="brand" href="#"
+           @click.prevent="currentSection === 'banking' ? activePanel = '' : showLogin()">
+            <span class="brand-mark">M</span>
 
-        <h1>Banking Application</h1>
+            <span class="brand-copy">
+                <strong>{{ t('appTitle') }}</strong>
+                <small>{{ t('appTagline') }}</small>
+            </span>
+        </a>
+
+        <div class="topbar-actions">
+            <div class="language-control">
+                <label for="languageSelect">{{ t('Language') }}</label>
+
+                <select id="languageSelect"
+                        v-model="currentLanguage"
+                        @change="changeLanguage(currentLanguage)">
+                    <option value="en">English</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                </select>
+            </div>
+
+            <div class="secure-label">
+                <span class="secure-dot"></span>
+                {{ t('secureBanking') }}
+            </div>
+        </div>
+    </header>
 
 
-        <!-- LOGIN SECTION -->
+    <!-- LOGIN -->
+    <main v-if="currentSection === 'login'"
+          id="loginSection"
+          class="auth-layout">
 
-        <div id="loginSection">
+        <section class="auth-welcome">
+            <div class="eyebrow">
+                <span></span>
+                {{ t('bankingMadeSimple') }}
+            </div>
 
-            <h2>Login</h2>
+            <h1>
+                {{ t('welcomeLine1') }}<br>
+                <em>{{ t('welcomeLine2') }}</em><br>
+                {{ t('welcomeLine3') }}
+            </h1>
 
-            <form id="loginForm">
+            <p>{{ t('welcomeDescription') }}</p>
 
-                <label>Email:</label>
+            <div class="welcome-points">
+                <div><b>✓</b> {{ t('secureAccess') }}</div>
+                <div><b>✓</b> {{ t('easyTransactions') }}</div>
+                <div><b>✓</b> {{ t('transactionRecords') }}</div>
+            </div>
+        </section>
 
-                <input type="email" id="loginEmail">
+        <section class="auth-card">
+            <div class="card-icon">▤</div>
 
+            <p class="card-kicker">{{ t('welcomeBack') }}</p>
+            <h2>{{ t('loginTitle') }}</h2>
+            <p class="auth-subtitle">{{ t('loginSubtitle') }}</p>
 
-                <label>Password:</label>
+            <form id="loginForm" @submit.prevent="login">
+                <label for="loginEmail">{{ t('loginEmailLabel') }}</label>
 
-                <input type="password" id="loginPassword">
+                <input type="email"
+                       id="loginEmail"
+                       v-model.trim="loginForm.email"
+                       autocomplete="username"
+                       :placeholder="t('emailPlaceholder')"
+                       required>
 
+                <label for="loginPassword">{{ t('loginPasswordLabel') }}</label>
 
-                <button type="submit">
-                    Login
+                <input type="password"
+                       id="loginPassword"
+                       v-model="loginForm.password"
+                       autocomplete="current-password"
+                       :placeholder="t('passwordPlaceholder')"
+                       required>
+
+                <button class="button primary full"
+                        type="submit"
+                        :disabled="loading">
+                    {{ loading ? t('pleaseWait') : t('loginButton') }}
+                    <span>→</span>
                 </button>
-
             </form>
 
+            <div class="auth-switch">
+                <span>{{ t('noAccountText') }}</span>
 
-            <p>
-                Don't have an account?
-            </p>
-
-            <button type="button" onclick="showRegister()">
-                Create Account
-            </button>
-
-        </div>
-
-
-        <!-- CREATE ACCOUNT SECTION -->
-
-        <div id="registerSection" style="display: none;">
-
-            <h2>Create Account</h2>
-
-            <form id="registerForm">
-
-                <label>Name:</label>
-
-                <input type="text" id="name">
-
-
-                <label>Phone Number:</label>
-
-                <input
-                    type="text"
-                    id="phone"
-                    placeholder="Enter 10-digit phone number"
-                    maxlength="10"
-                >
-
-
-                <label>Email:</label>
-
-                <input type="email" id="email">
-
-
-                <label>Address:</label>
-
-                <input type="text" id="address">
-
-
-                <label>Password:</label>
-
-                <input type="password" id="password">
-
-
-                <button type="submit">
-                    Create Account
+                <button class="text-button"
+                        type="button"
+                        @click="showRegister">
+                    {{ t('createAccountButton') }}
                 </button>
+            </div>
 
+            <div class="card-security">
+                ♧ &nbsp; {{ t('informationProtected') }}
+            </div>
+        </section>
+    </main>
+
+
+    <!-- REGISTER -->
+    <main v-else-if="currentSection === 'register'"
+          id="registerSection"
+          class="auth-layout register-layout">
+
+        <section class="auth-welcome">
+            <div class="eyebrow">
+                <span></span>
+                {{ t('getStartedToday') }}
+            </div>
+
+            <h1>
+                {{ t('registerWelcomeLine1') }}<br>
+                <em>{{ t('registerWelcomeLine2') }}</em><br>
+                {{ t('registerWelcomeLine3') }}
+            </h1>
+
+            <p>{{ t('registerWelcomeDescription') }}</p>
+
+            <div class="welcome-points">
+                <div><b>✓</b> {{ t('quickRegistration') }}</div>
+                <div><b>✓</b> {{ t('everydayBanking') }}</div>
+                <div><b>✓</b> {{ t('accessRecords') }}</div>
+            </div>
+        </section>
+
+        <section class="auth-card register-card">
+            <div class="card-icon">＋</div>
+
+            <p class="card-kicker">{{ t('newCustomer') }}</p>
+            <h2>{{ t('registerTitle') }}</h2>
+            <p class="auth-subtitle">{{ t('registerSubtitle') }}</p>
+
+            <form id="registerForm" @submit.prevent="register">
+                <div class="form-grid">
+
+                    <div>
+                        <label for="name">{{ t('nameLabel') }}</label>
+                        <input type="text"
+                               id="name"
+                               v-model.trim="registerForm.name"
+                               autocomplete="name"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="phone">{{ t('phoneLabel') }}</label>
+                        <input type="tel"
+                               id="phone"
+                               maxlength="10"
+                               inputmode="numeric"
+                               v-model.trim="registerForm.phone"
+                               :placeholder="t('phonePlaceholder')"
+                               autocomplete="tel"
+                               required>
+                    </div>
+
+                    <div class="wide">
+                        <label for="email">{{ t('emailLabel') }}</label>
+                        <input type="email"
+                               id="email"
+                               v-model.trim="registerForm.email"
+                               autocomplete="email"
+                               required>
+                    </div>
+
+                    <div class="wide">
+                        <label for="address">{{ t('addressLabel') }}</label>
+                        <input type="text"
+                               id="address"
+                               v-model.trim="registerForm.address"
+                               autocomplete="street-address"
+                               required>
+                    </div>
+
+                    <div class="wide">
+                        <label for="password">{{ t('passwordLabel') }}</label>
+                        <input type="password"
+                               id="password"
+                               v-model="registerForm.password"
+                               autocomplete="new-password"
+                               required>
+                    </div>
+
+                </div>
+
+                <button class="button primary full"
+                        type="submit"
+                        :disabled="loading">
+                    {{ loading ? t('pleaseWait') : t('registerButton') }}
+                    <span>→</span>
+                </button>
             </form>
 
+            <div class="auth-switch">
+                <span>{{ t('alreadyAccountText') }}</span>
 
-            <p>
-                Already have an account?
+                <button class="text-button"
+                        type="button"
+                        @click="showLogin">
+                    {{ t('backToLoginButton') }}
+                </button>
+            </div>
+
+            <div class="card-security">
+                ♧ &nbsp; {{ t('informationProtected') }}
+            </div>
+        </section>
+    </main>
+
+
+    <!-- BANKING DASHBOARD -->
+    <div v-else id="bankingSection" class="banking-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <p class="sidebar-heading">
+                {{ t('yourBanking') }}
             </p>
 
-            <button type="button" onclick="showLogin()">
-                Login
+            <button type="button"
+                    class="nav-item"
+                    :class="{active: activePanel === '' || activePanel === 'dashboard'}"
+                    @click="activePanel = ''">
+                <span>⌂</span>
+                {{ t('dashboard') }}
             </button>
 
-        </div>
-
-
-        <!-- BANKING SECTION -->
-
-        <div id="bankingSection" style="display: none;">
-
-            <h2>Banking</h2>
-
-
-            <!-- ACCOUNT NUMBER -->
-
-            <p>
-
-                Account Number:
-
-                <span id="accountNumber"></span>
-
-            </p>
-
-
-            <button type="button" onclick="showDeposit()">
-                Deposit Money
+            <button type="button"
+                    id="depositMoneyButton"
+                    class="nav-item"
+                    :class="{active: activePanel === 'deposit'}"
+                    @click="showDeposit">
+                <span>↙</span>
+                {{ t('depositMoneyButton') }}
             </button>
 
-
-            <button type="button" onclick="checkBalance()">
-                Check Balance
+            <button type="button"
+                    id="withdrawMoneyButton"
+                    class="nav-item"
+                    :class="{active: activePanel === 'withdraw'}"
+                    @click="showWithdraw">
+                <span>↗</span>
+                {{ t('withdrawMoneyButton') }}
             </button>
 
-
-            <button type="button" onclick="showWithdraw()">
-                Withdraw Money
+            <button type="button"
+                    id="checkBalanceButton"
+                    class="nav-item"
+                    :class="{active: activePanel === 'balance'}"
+                    @click="checkBalance">
+                <span>◉</span>
+                {{ t('checkBalanceButton') }}
             </button>
 
-
-            <!-- NEW TRANSACTION HISTORY BUTTON -->
-
-            <button type="button" id="transactionButton">
-            Transaction History
+            <button type="button"
+                    id="transactionButton"
+                    class="nav-item"
+                    :class="{active: activePanel === 'transactions'}"
+                    @click="showTransactions">
+                <span>▤</span>
+                {{ t('transactionButton') }}
             </button>
 
-            <button type="button" onclick="logout()">
-                Logout
-            </button>
+            <!-- NEED ASSISTANCE REMOVED -->
+            <div class="sidebar-bottom">
+                <button type="button"
+                        id="logoutButton"
+                        class="nav-item logout"
+                        @click="logout">
+                    <span>↪</span>
+                    {{ t('logoutButton') }}
+                </button>
+            </div>
+        </aside>
 
 
-            <!-- DEPOSIT SECTION -->
+        <!-- DASHBOARD CONTENT -->
+        <main class="dashboard-main">
 
-            <div id="depositSection" style="display: none;">
+            <div class="dashboard-topline">
+                <div>
+                    <p class="eyebrow-text">
+                        {{ t('personalBanking') }}
+                    </p>
 
-                <h3>Deposit Money</h3>
+                    <h1>
+                        {{
+                            activePanel === 'deposit'
+                                ? t('depositTitle')
+                                : activePanel === 'withdraw'
+                                    ? t('withdrawTitle')
+                                    : activePanel === 'balance'
+                                        ? t('balanceTitle')
+                                        : activePanel === 'transactions'
+                                            ? t('transactionHistoryTitle')
+                                            : t('dashboard')
+                        }}
+                    </h1>
 
-                <form id="depositForm">
+                    <p class="muted">
+                        {{
+                            activePanel === 'transactions'
+                                ? t('reviewRecentActivity')
+                                : t('dashboardWelcome')
+                        }}
+                    </p>
+                </div>
 
-                    <label>Amount:</label>
+                <div class="profile-chip">
+                    <span class="avatar">U</span>
 
-                    <input
-                        type="number"
-                        id="depositAmount"
-                        placeholder="Enter amount"
-                        step="0.01"
-                        required
-                    >
-
-                    <button type="submit">
-                        Deposit
-                    </button>
-
-                </form>
-
+                    <span>
+                        <b>{{ t('personalAccount') }}</b>
+                        <small>
+                            <i></i>
+                            {{ t('activeSession') }}
+                        </small>
+                    </span>
+                </div>
             </div>
 
 
-            <!-- BALANCE SECTION -->
+            <!-- DASHBOARD HOME -->
+            <section v-show="activePanel === '' || activePanel === 'dashboard'">
 
-            <div id="balanceSection" style="display: none;">
+                <div class="balance-hero">
+                    <div>
+                        <p class="balance-label">
+                            ● &nbsp; {{ t('accountOverview') }}
+                        </p>
 
-                <h3>Your Balance</h3>
+                        <h2>{{ t('accountReady') }}</h2>
+                        <p>{{ t('checkBalanceDescription') }}</p>
 
-                <p>
+                        <button type="button"
+                                class="button light"
+                                @click="checkBalance">
+                            {{ t('checkBalanceButton') }} &nbsp; →
+                        </button>
+                    </div>
 
-                    ₹ <span id="balanceAmount">0.00</span>
+                    <div class="card-art" aria-hidden="true">
+                        <div class="chip"></div>
+                        <div class="card-dots">•••• &nbsp; ••••</div>
+                    </div>
+                </div>
 
+
+                <!-- ACCOUNT INFORMATION -->
+                <div class="account-info">
+                    <span class="account-icon">▣</span>
+
+                    <span>
+                        <small>{{ t('accountNumberLabel') }}</small>
+                        <strong id="accountNumber">{{ accountNumber }}</strong>
+                    </span>
+
+                    <span class="status">
+                        <i></i>
+                        {{ t('activeStatus') }}
+                    </span>
+                </div>
+
+
+                <!-- QUICK ACTIONS -->
+                <div class="section-heading">
+                    <div>
+                        <h2>{{ t('quickActions') }}</h2>
+                        <p>{{ t('chooseAction') }}</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+
+                    <button type="button"
+                            class="quick-action"
+                            @click="showDeposit">
+                        <span class="quick-icon deposit-icon">↙</span>
+
+                        <span>
+                            <b>{{ t('depositMoneyButton') }}</b>
+                            <small>{{ t('addMoneyDescription') }}</small>
+                        </span>
+
+                        <span class="arrow">→</span>
+                    </button>
+
+                    <button type="button"
+                            class="quick-action"
+                            @click="showWithdraw">
+                        <span class="quick-icon withdraw-icon">↗</span>
+
+                        <span>
+                            <b>{{ t('withdrawMoneyButton') }}</b>
+                            <small>{{ t('withdrawDescription') }}</small>
+                        </span>
+
+                        <span class="arrow">→</span>
+                    </button>
+
+                    <button type="button"
+                            class="quick-action"
+                            @click="showTransactions">
+                        <span class="quick-icon history-icon">▤</span>
+
+                        <span>
+                            <b>{{ t('transactionButton') }}</b>
+                            <small>{{ t('activityDescription') }}</small>
+                        </span>
+
+                        <span class="arrow">→</span>
+                    </button>
+
+                </div>
+
+
+                <!-- SECURITY NOTE -->
+                <div class="safety-note">
+                    <b>i</b>
+
+                    <span>
+                        <strong>{{ t('staySafe') }}</strong>
+                        <small>{{ t('neverSharePassword') }}</small>
+                    </span>
+                </div>
+
+            </section>
+
+
+            <!-- DEPOSIT -->
+            <section id="depositSection"
+                     v-show="activePanel === 'deposit'"
+                     class="content-card operation-card">
+
+                <div class="operation-icon deposit-icon">↙</div>
+
+                <h2>{{ t('depositTitle') }}</h2>
+                <p class="muted">{{ t('depositDescription') }}</p>
+
+                <form id="depositForm" @submit.prevent="deposit" novalidate>
+
+                    <label for="depositAmount">
+                        {{ t('depositAmountLabel') }}
+                    </label>
+
+                    <div class="amount-wrap">
+                        <span>₹</span>
+
+                        <input type="number"
+                               id="depositAmount"
+                               :placeholder="t('depositAmountPlaceholder')"
+                               step="0.01"
+                               min="0.01"
+                               required
+                               v-model="depositAmount">
+                    </div>
+
+                    <small class="field-hint">
+                        {{ t('positiveAmountHint') }}
+                    </small>
+
+                    <button class="button primary full"
+                            type="submit"
+                            :disabled="loading">
+                        {{ t('depositButton') }}
+                        <span>→</span>
+                    </button>
+
+                </form>
+            </section>
+
+
+            <!-- BALANCE: REFRESH BUTTON REMOVED -->
+            <section id="balanceSection"
+                     v-show="activePanel === 'balance'"
+                     class="content-card balance-card">
+
+                <div class="operation-icon history-icon">₹</div>
+
+                <p class="eyebrow-text">
+                    {{ t('accountSummary') }}
                 </p>
 
-            </div>
+                <h2>{{ t('balanceTitle') }}</h2>
+
+                <p class="large-balance">
+                    ₹
+                    <span id="balanceAmount">
+                        {{ formattedBalance }}
+                    </span>
+                </p>
+
+                <p class="muted">
+                    {{ t('currentBalanceDescription') }}
+                </p>
+
+            </section>
 
 
-            <!-- WITHDRAW SECTION -->
+            <!-- WITHDRAW -->
+            <section id="withdrawSection"
+                     v-show="activePanel === 'withdraw'"
+                     class="content-card operation-card">
 
-            <div id="withdrawSection" style="display: none;">
+                <div class="operation-icon withdraw-icon">↗</div>
 
-                <h3>Withdraw Money</h3>
+                <h2>{{ t('withdrawTitle') }}</h2>
+                <p class="muted">{{ t('withdrawDescriptionLong') }}</p>
 
-                <form id="withdrawForm">
+               <form id="withdrawForm" @submit.prevent="withdraw" novalidate>
 
-                    <label>Amount:</label>
+                    <label for="withdrawAmount">
+                        {{ t('withdrawAmountLabel') }}
+                    </label>
 
-                    <input
-                        type="number"
-                        id="withdrawAmount"
-                        placeholder="Enter amount"
-                        step="0.01"
-                        required
-                    >
+                    <div class="amount-wrap">
+                        <span>₹</span>
 
-                    <button type="submit">
-                        Withdraw
+                        <input type="number"
+                               id="withdrawAmount"
+                               :placeholder="t('withdrawAmountPlaceholder')"
+                               step="0.01"
+                               min="0.01"
+                               required
+                               v-model="withdrawAmount">
+                    </div>
+
+                    <small class="field-hint">
+                        {{ t('withdrawBalanceHint') }}
+                    </small>
+
+                    <button class="button primary full"
+                            type="submit"
+                            :disabled="loading">
+                        {{ t('withdrawButton') }}
+                        <span>→</span>
                     </button>
 
                 </form>
-
-            </div>
-
-
-            <!-- TRANSACTION HISTORY SECTION -->
-
-            <div id="transactionSection" style="display: none;">
-
-                <h3>Transaction History</h3>
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>Type</th>
-
-                            <th>Amount</th>
-
-                            <th>Balance</th>
-
-                            <th>Date & Time</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="transactionBody">
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
+            </section>
 
 
-        <!-- MESSAGE MODAL -->
+            <!-- TRANSACTION HISTORY -->
+            <section id="transactionSection"
+                     v-show="activePanel === 'transactions'"
+                     class="content-card transaction-card">
 
-        <div id="messageModal" class="modal">
+                <div class="transaction-heading">
 
-            <div class="modal-content">
+                    <div>
+                        <h2>{{ t('transactionHistoryTitle') }}</h2>
+                        <p class="muted">{{ t('transactionDescription') }}</p>
+                    </div>
 
-                <h2 id="modalTitle"></h2>
+                    <div class="statement-actions">
+                        <button type="button"
+                                id="downloadExcelButton"
+                                class="button outline"
+                                @click="downloadExcel">
+                            ↓ {{ t('downloadExcelButton') }}
+                        </button>
 
-                <p id="modalMessage"></p>
+                        <button type="button"
+                                id="downloadPdfButton"
+                                class="button primary"
+                                @click="downloadPdf">
+                            ↓ {{ t('downloadPdfButton') }}
+                        </button>
+                    </div>
+                </div>
 
-                <button
-                    type="button"
-                    onclick="closeMessageModal()"
-                >
-                    OK
-                </button>
 
-            </div>
+                <div class="table-scroll">
+                    <table class="transaction-table">
 
-        </div>
+                        <thead>
+                            <tr>
+                                <th>{{ t('typeHeader') }}</th>
+                                <th>{{ t('amountHeader') }}</th>
+                                <th>{{ t('balanceHeader') }}</th>
+                                <th>{{ t('dateHeader') }}</th>
+                            </tr>
+                        </thead>
 
+                        <tbody id="transactionBody">
+
+                            <tr v-if="transactions.length === 0">
+                                <td colspan="4" class="empty-state">
+                                    {{ t('noTransactions') }}
+                                </td>
+                            </tr>
+
+                            <tr v-for="(transaction, index) in transactions"
+                                :key="transaction.id ?? index">
+
+                                <td>
+                                    <span class="transaction-type"
+                                          :class="String(transaction.type).toLowerCase()">
+                                        {{ translateTransactionType(transaction.type) }}
+                                    </span>
+                                </td>
+
+                                <td class="amount-cell">
+                                    ₹ {{ formatAmount(transaction.amount) }}
+                                </td>
+
+                                <td>
+                                    ₹ {{ formatAmount(transaction.balance) }}
+                                </td>
+
+                                <td>
+                                    {{ formatDate(transaction.createdAt) }}
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
     </div>
 
 
-    <script src="script.js"></script>
+    <!-- MESSAGE MODAL -->
+    <div id="messageModal"
+         class="modal-overlay"
+         v-if="modal.visible"
+         @click.self="closeMessageModal"
+         @keydown.esc="closeMessageModal">
 
+        <div class="modal-content"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modalTitle"
+             aria-describedby="modalMessage">
+
+            <div class="modal-status-icon">✓</div>
+
+            <h2 id="modalTitle">{{ modal.title }}</h2>
+            <p id="modalMessage">{{ modal.message }}</p>
+
+            <button type="button"
+                    class="button primary full"
+                    @click="closeMessageModal">
+                {{ t('modalOkButton') }}
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
 </body>
-
 </html>
