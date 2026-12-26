@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -120,15 +121,14 @@ public class AccountController {
     }
 
     @PostMapping("/login")
-    public String login(
+    public ResponseEntity<String> login(
             @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse,
             HttpSession session,
             Locale locale) {
 
-        logger.info("Login attempt for email: {}",
-                request.getEmail());
+        logger.info("Login attempt for email: {}", request.getEmail());
 
         try {
             Authentication authentication =
@@ -169,26 +169,32 @@ public class AccountController {
                     accountNumber
             );
 
-            return messageSource.getMessage(
-                    "login.success",
-                    null,
-                    locale
-            ) + ":" + accountNumber;
+            return ResponseEntity.ok(
+                    messageSource.getMessage(
+                            "login.success",
+                            null,
+                            locale
+                    ) + ":" + accountNumber
+            );
 
         } catch (AuthenticationException e) {
+
             logger.warn(
                     "Login failed for email: {}",
                     request.getEmail()
             );
 
-            return messageSource.getMessage(
-                    "login.failed",
-                    null,
-                    locale
-            );
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(
+                            messageSource.getMessage(
+                                    "login.failed",
+                                    null,
+                                    locale
+                            )
+                    );
         }
     }
-
     @PostMapping("/deposit")
     public String deposit(
             @RequestBody DepositRequest request,
